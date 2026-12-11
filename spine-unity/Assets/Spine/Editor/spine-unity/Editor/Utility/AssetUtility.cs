@@ -55,6 +55,10 @@
 #define HAS_PACKAGE_INFO
 #endif
 
+#if UNITY_6000_3_OR_NEWER
+#define USES_ENTITY_ID
+#endif
+
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -487,7 +491,11 @@ namespace Spine.Unity.Editor {
 			foreach (SkeletonGraphic skeletonGraphic in skeletonGraphicObjects) {
 
 				if (skeletonGraphic.skeletonDataAsset == null) {
+#if USES_ENTITY_ID
+					EntityId skeletonGraphicID = skeletonGraphic.GetEntityId();
+#else
 					int skeletonGraphicID = skeletonGraphic.GetInstanceID();
+#endif
 					if (SpineEditorUtilities.DataReloadHandler.savedSkeletonDataAssetAtSKeletonGraphicID.ContainsKey(skeletonGraphicID)) {
 						string assetPath = SpineEditorUtilities.DataReloadHandler.savedSkeletonDataAssetAtSKeletonGraphicID[skeletonGraphicID];
 						skeletonGraphic.skeletonDataAsset = (SkeletonDataAsset)AssetDatabase.LoadAssetAtPath<SkeletonDataAsset>(assetPath);
@@ -590,9 +598,17 @@ namespace Spine.Unity.Editor {
 							for (int i = 0; i < skeletonDataAtlasAssets.Length; i++) {
 								if (!ReferenceEquals(null, skeletonDataAtlasAssets[i]) &&
 									skeletonDataAtlasAssets[i].Equals(null) &&
+#if USES_ENTITY_ID
+									skeletonDataAtlasAssets[i].GetEntityId().IsValid()
+#else
 									skeletonDataAtlasAssets[i].GetInstanceID() != 0
+#endif
 								) {
+#if USES_ENTITY_ID
+									skeletonDataAtlasAssets[i] = EditorUtility.EntityIdToObject(skeletonDataAtlasAssets[i].GetEntityId()) as AtlasAssetBase;
+#else
 									skeletonDataAtlasAssets[i] = EditorUtility.InstanceIDToObject(skeletonDataAtlasAssets[i].GetInstanceID()) as AtlasAssetBase;
+#endif
 								}
 							}
 						}
